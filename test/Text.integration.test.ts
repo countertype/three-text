@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 let fontBuffer: ArrayBuffer;
 
 beforeAll(async () => {
-  const hbWasmPath = require.resolve('../node_modules/harfbuzzjs/hb.wasm');
+  const hbWasmPath = require.resolve('../node_modules/harfbuzzjs/dist/harfbuzz.wasm');
   const hbNodeBuffer = fs.readFileSync(hbWasmPath);
   const hbArrayBuffer = hbNodeBuffer.buffer.slice(
     hbNodeBuffer.byteOffset,

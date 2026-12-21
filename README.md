@@ -360,7 +360,7 @@ This is the simplest and recommended approach. The library's internal caching en
 Copy the WASM binary to a public directory:
 
 ```bash
-cp node_modules/harfbuzzjs/hb.wasm public/hb/
+cp node_modules/harfbuzzjs/dist/harfbuzz.wasm public/hb/hb.wasm
 ```
 
 Then, before any `Text.create()` calls, configure the path:
@@ -1196,7 +1196,7 @@ npm run benchmark
 
 This runs a Node/Vitest scenario that:
 
-- initializes HarfBuzz from `hb.wasm` via `Text.setHarfBuzzBuffer`
+- initializes HarfBuzz from `harfbuzz.wasm` via `Text.setHarfBuzzBuffer`
 - loads Nimbus Sans and tests the example paragraph from the demos
 - performs a small number of cold runs followed by warm runs of `Text.create()` with justification and hyphenation enabled
 - prints a per-stage timing table (font load, line breaking, polygonization, tessellation, extrusion, and overall geometry creation)

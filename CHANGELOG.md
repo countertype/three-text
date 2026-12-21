@@ -1,6 +1,10 @@
 # Changelog
 
-## [0.6.6] - 2026-12-20
+## [0.7.0] - 2026-12-20
+
+### Breaking
+
+- Updated `harfbuzzjs` from 0.4.15 to 1.6.4. The WASM file you serve must be replaced: copy `node_modules/harfbuzzjs/dist/harfbuzz.wasm` over your existing copy (for example `cp node_modules/harfbuzzjs/dist/harfbuzz.wasm public/hb/hb.wasm`). The old `hb.wasm` no longer works, and initialization now fails with a message saying so. `Text.setHarfBuzzPath` and `Text.setHarfBuzzBuffer` are unchanged
 
 ### Added
 
@@ -9,7 +13,6 @@
 ### Changed
 
 - Mesh triangulation and overlap removal use `triangulator` in place of `libtess-ts`. Filled area and triangle winding are unchanged; vertex counts are slightly lower and zero-area triangles are no longer emitted
-- Updated `harfbuzzjs` from 0.4.15 to 0.10.3. If you copy `hb.wasm` into your app, copy it again from `node_modules/harfbuzzjs` after updating
 - Updated build and test tooling (Rollup 4, TypeScript 6, Vitest 5)
 
 ### Fixed

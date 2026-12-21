@@ -6,6 +6,7 @@ import { readFileSync } from 'fs';
 import nodeResolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import replace from '@rollup/plugin-replace';
+import { harfbuzzPlugin } from './scripts/harfbuzzPlugin.mjs';
 
 // License banner for all builds
 const licenseBanner = `/*!
@@ -192,56 +193,6 @@ const excludeWasmPlugin = () => ({
   }
 });
 
-// Plugin to handle HarfBuzz module imports and replace Node.js dependencies
-const harfbuzzPlugin = () => ({
-  name: 'harfbuzz-plugin',
-  resolveId(id, importer) {
-    // Replace Node.js built-ins with browser alternatives or stubs
-    if (id === 'fs') {
-      return { id: 'fs', external: false, moduleSideEffects: false };
-    }
-    if (id === 'path') {
-      return { id: 'path', external: false, moduleSideEffects: false };
-    }
-    if (id === 'harfbuzzjs/hb.js') {
-      return this.resolve('./node_modules/harfbuzzjs/hb.js', importer);
-    }
-    if (id === 'harfbuzzjs/hbjs.js') {
-      return this.resolve('./node_modules/harfbuzzjs/hbjs.js', importer);
-    }
-    return null;
-  },
-  load(id) {
-    // Provide browser-compatible stubs for Node.js modules
-    if (id === 'fs') {
-      // Delegate to real Node fs when available (NW.js), otherwise throw
-      return `
-export default {};
-export const readFileSync = (...args) => {
-  const req = typeof globalThis !== 'undefined' ? globalThis.require : undefined;
-  if (typeof req === 'function') {
-    return req('fs').readFileSync(...args);
-  }
-  throw new Error('fs not available in this environment');
-};
-`;
-    }
-    if (id === 'path') {
-      return `export default {}; export const join = (...args) => args.join('/');`;
-    }
-    return null;
-  },
-  transform(code, id) {
-    // Fix __dirname crash in ESM environments (NW.js, Electron, etc.)
-    if (id.includes('harfbuzzjs') && id.endsWith('hb.js')) {
-      return code.replace(
-        /scriptDirectory=__dirname\+"\/"/, 
-        'scriptDirectory=(typeof __dirname!=="undefined"?__dirname+"/":"")'
-      );
-    }
-    return null;
-  }
-});
 
 // Inline .glsl/.wgsl shader files as exported strings
 const shaderPlugin = () => ({

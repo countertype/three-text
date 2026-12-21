@@ -12,7 +12,7 @@ const EXAMPLE_TEXT = `three-text renders and formats text from TTF, OTF, WOFF, a
 let fontBuffer: ArrayBuffer;
 
 beforeAll(async () => {
-  const hbWasmPath = require.resolve('../node_modules/harfbuzzjs/hb.wasm');
+  const hbWasmPath = require.resolve('../node_modules/harfbuzzjs/dist/harfbuzz.wasm');
   const hbNodeBuffer = fs.readFileSync(hbWasmPath);
   const hbArrayBuffer = hbNodeBuffer.buffer.slice(
     hbNodeBuffer.byteOffset,

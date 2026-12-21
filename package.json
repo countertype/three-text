@@ -1,6 +1,6 @@
 {
   "name": "three-text",
-  "version": "0.6.6",
+  "version": "0.7.0",
   "description": "3D font rendering and text layout engine for the web",
   "main": "dist/three/index.cjs",
   "module": "dist/three/index.js",
@@ -108,7 +108,7 @@
   "scripts": {
     "build:patterns": "node scripts/convertPatterns.js",
     "build:patterns:en-us": "node scripts/convertPatterns.js --languages en-us",
-    "copy:harfbuzz": "mkdir -p examples/hb && cp node_modules/harfbuzzjs/hb.wasm examples/hb/",
+    "copy:harfbuzz": "mkdir -p examples/hb && cp node_modules/harfbuzzjs/dist/harfbuzz.wasm examples/hb/hb.wasm",
     "build": "tsc --emitDeclarationOnly && rollup -c && npm run copy:harfbuzz",
     "dev": "rollup -c -w",
     "serve": "npx http-server . -c-1 -p 8080 --cors",
@@ -157,7 +157,7 @@
     }
   },
   "dependencies": {
-    "harfbuzzjs": "^0.10.3",
+    "harfbuzzjs": "1.6.4",
     "triangulator": "^0.0.8",
     "woff-lib": "^0.2.0"
   },

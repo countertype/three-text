@@ -12,7 +12,7 @@ copyright notices and license terms for these projects are detailed below.
 This software includes harfbuzzjs (https://github.com/harfbuzz/harfbuzzjs),
 a JavaScript/WebAssembly port of the HarfBuzz text shaping engine by Behdad Esfahbod.
 
-Copyright (c) 2019 Ebrahim Byagowi
+Copyright (c) 2019-2026 The harfbuzzjs project authors
 
 HarfBuzzJS is distributed under the MIT License, with some components
 (zephyr-string.c, emmalloc.cpp) under the Apache License 2.0.
