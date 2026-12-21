@@ -68,6 +68,18 @@ function verifyOutputs() {
     );
   });
 
+  // Retired entry points must not reach the published package
+  ['slug', 'webgl-vector', 'webgpu-vector', 'core', 'hyphenation', 'utils'].forEach(
+    rel => check(!exists(path.join(DIST, rel)), `Stale dist folder: ${rel}`)
+  );
+
+  check(
+    /export \{[^}]*\bpackSlugData\b/.test(
+      fs.readFileSync(path.join(DIST, 'vector/core/index.js'), 'utf8')
+    ),
+    'dist/vector/core does not export packSlugData'
+  );
+
   // Print sizes
   const filesToReport = ['index.min.js', 'index.umd.min.js', 'index.min.cjs'];
   console.log('Artifacts:');

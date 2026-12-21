@@ -1249,7 +1249,7 @@ The script then processes the TeX hyphenation data into optimized trie structure
 - **`three-text/core`** - Framework-agnostic core (returns raw arrays)
 - **`three-text/vector`** - Vector rendering (Slug per-fragment curve evaluation), `Text.create()` returns a `THREE.Group`
 - **`three-text/vector/react`** - React Three Fiber component for vector text
-- **`three-text/vector/core`** - Framework-agnostic vector core (returns raw `SlugGPUData`, no Three.js dependency)
+- **`three-text/vector/core`** - Framework-agnostic vector core (returns raw `SlugGPUData`, no Three.js dependency); `packSlugData` packs your own quadratic shapes into the same format
 - **`three-text/vector/webgl`** - Raw WebGL2 vector renderer (no Three.js dependency)
 - **`three-text/vector/webgpu`** - Raw WebGPU vector renderer (no Three.js dependency)
 

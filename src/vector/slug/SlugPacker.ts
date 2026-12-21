@@ -32,12 +32,24 @@ interface CurveEntry {
   curveTexY: number;
 }
 
+// 16-bit indices, 4 vertices per shape
+const MAX_SHAPES = 16384;
+
 // Pack an array of shapes into Slug's GPU data layout
 // Each shape is a closed region defined by quadratic Bezier curves
+//
+// Keep coordinates near em scale: the shader detects straight segments by
+// |p1 - 2*p2 + p3| < 1/65536, which float32 rounding defeats at font-unit
+// magnitudes
 export function packSlugData(
   shapes: SlugShape[],
   options?: SlugPackOptions
 ): SlugGPUData {
+  if (shapes.length > MAX_SHAPES) {
+    throw new Error(
+      `packSlugData: ${shapes.length} shapes exceeds the ${MAX_SHAPES} limit of 16-bit indices`
+    );
+  }
   const bandCount = options?.bandCount ?? 16;
   const evenOdd = options?.evenOdd ?? false;
 

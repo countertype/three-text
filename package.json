@@ -1,6 +1,6 @@
 {
   "name": "three-text",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "description": "3D font rendering and text layout engine for the web",
   "main": "dist/three/index.cjs",
   "module": "dist/three/index.js",
@@ -112,7 +112,7 @@
     "build": "tsc --emitDeclarationOnly && rollup -c && npm run copy:harfbuzz",
     "dev": "rollup -c -w",
     "serve": "npx http-server . -c-1 -p 8080 --cors",
-    "clean": "rimraf dist/index.* dist/react dist/three dist/hb dist/types",
+    "clean": "node scripts/cleanDist.mjs",
     "prepublishOnly": "npm run clean && npm run test:build && npm run build",
     "test": "vitest run",
     "test:build": "node scripts/verifyBuild.mjs",

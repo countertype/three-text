@@ -4,9 +4,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom', // or 'happy-dom'
     globals: true,
-    exclude: [
-      '**/node_modules/**',
-      '**/dist/**'
-    ]
+    include: ['test/**/*.test.ts']
   }
 });

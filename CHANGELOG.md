@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.6] - 2026-12-20
+
+### Added
+
+- `packSlugData` and its shape types are exported from `three-text/vector/core` for packing your own quadratic shapes
+
+### Fixed
+
+- Published packages no longer include leftover build output from retired entry points (`dist/slug`, `dist/webgl-vector`, `dist/webgpu-vector`, `dist/core`, `dist/hyphenation`, `dist/utils`). These were not reachable through the package exports; the copy of the Slug packer in `dist/slug` was outdated and could draw cut lines through glyphs if imported by path
+- `packSlugData` throws when given more than 16384 shapes, where 16-bit indices previously wrapped
+
 ## [0.6.5] - 2026-07-03
 
 ### Changed
