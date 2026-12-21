@@ -161,5 +161,6 @@ fn SlugRender(renderCoord: vec2<f32>, bandTransform: vec4<f32>, glyphData: vec4<
 @fragment
 fn fs_main(in: FragmentInput) -> @location(0) vec4<f32> {
     let coverage = SlugRender(in.texcoord, in.banding, in.glyph);
-    return in.color * coverage;
+    // Premultiplied alpha; blend with one, one-minus-src-alpha
+    return vec4<f32>(in.color.rgb * in.color.a, in.color.a) * coverage;
 }

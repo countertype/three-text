@@ -166,7 +166,8 @@ function draw(
 
   gl.bindVertexArray(res.vao);
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  // The shader outputs premultiplied alpha
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.drawElements(gl.TRIANGLES, res.indexCount, gl.UNSIGNED_SHORT, 0);
   gl.bindVertexArray(null);
 }
@@ -181,8 +182,12 @@ export function createWebGLVectorRenderer(
   options?: WebGLVectorRendererOptions
 ): WebGLVectorRenderer {
   let resources: WebGL2Resources | null = null;
+  // The define must follow the #version line
   const fragSrc = options?.adaptiveSupersampling
-    ? '#define SLUG_ADAPTIVE_SUPERSAMPLE\n' + fragmentShaderGLSL300
+    ? fragmentShaderGLSL300.replace(
+        /^(#version[^\n]*\n)/,
+        '$1#define SLUG_ADAPTIVE_SUPERSAMPLE\n'
+      )
     : fragmentShaderGLSL300;
 
   return {

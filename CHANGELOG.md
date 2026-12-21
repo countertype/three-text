@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1] - 2026-12-21
+
+### Fixed
+
+- Vector text edges were drawn too dark on three of the four Slug paths (`three-text/vector/webgl`, `three-text/vector/webgpu`, and the Three.js GLSL fallback). The shader outputs premultiplied alpha but was blended as straight alpha, so partial coverage was applied twice. Edges now render at their correct weight, matching the Three.js TSL path, which was already correct. If you use the exported Slug shader strings with your own pipeline, blend with `one, one-minus-src-alpha`
+- `adaptiveSupersampling` on `three-text/vector/webgl` failed to compile; the `#define` was placed before the shader's `#version` line
+
 ## [0.7.0] - 2026-12-20
 
 ### Breaking

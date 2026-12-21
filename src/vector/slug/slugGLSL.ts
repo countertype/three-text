@@ -135,6 +135,8 @@ export function createSlugGLSLMesh(
     vertexShader: buildVertexShader(options),
     fragmentShader: frag,
     transparent: true,
+    // The shader outputs premultiplied alpha
+    premultipliedAlpha: true,
     depthWrite: false,
     side: THREE.DoubleSide,
   });

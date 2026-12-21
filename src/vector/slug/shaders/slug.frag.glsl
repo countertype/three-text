@@ -190,5 +190,6 @@ float SlugRender(vec2 renderCoord, vec4 bandTransform, ivec4 glyphData) {
 
 void main() {
     float coverage = SlugRender(v_texcoord, v_banding, v_glyph);
-    outColor = v_color * coverage;
+    // Premultiplied alpha; blend with ONE, ONE_MINUS_SRC_ALPHA
+    outColor = vec4(v_color.rgb * v_color.a, v_color.a) * coverage;
 }
