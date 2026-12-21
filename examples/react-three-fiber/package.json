@@ -11,13 +11,13 @@
   "dependencies": {
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.0.0",
-    "harfbuzzjs": "^0.4.15",
+    "harfbuzzjs": "1.6.4",
     "leva": "^0.10.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "three": "^0.183.2",
     "three-text": "file:../..",
-    "woff-lib": "^0.0.2"
+    "woff-lib": "^0.2.0"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
