@@ -6,6 +6,12 @@
 
 - `packSlugData` and its shape types are exported from `three-text/vector/core` for packing your own quadratic shapes
 
+### Changed
+
+- Mesh triangulation and overlap removal use `triangulator` in place of `libtess-ts`. Filled area and triangle winding are unchanged; vertex counts are slightly lower and zero-area triangles are no longer emitted
+- Updated `harfbuzzjs` from 0.4.15 to 0.10.3. If you copy `hb.wasm` into your app, copy it again from `node_modules/harfbuzzjs` after updating
+- Updated build and test tooling (Rollup 4, TypeScript 6, Vitest 5)
+
 ### Fixed
 
 - Published packages no longer include leftover build output from retired entry points (`dist/slug`, `dist/webgl-vector`, `dist/webgpu-vector`, `dist/core`, `dist/hyphenation`, `dist/utils`). These were not reachable through the package exports; the copy of the Slug packer in `dist/slug` was outdated and could draw cut lines through glyphs if imported by path

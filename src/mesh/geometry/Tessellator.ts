@@ -1,5 +1,5 @@
 import type { Path, ProcessedGeometry } from '../../core/types';
-import { GluTesselator, GLU_TESS, WINDING } from 'libtess-ts';
+import triangulate from 'triangulator';
 import { logger } from '../../utils/Logger';
 import { perfLogger } from '../../utils/PerformanceLogger';
 
@@ -55,80 +55,14 @@ export class Tessellator {
     isCFF: boolean,
     needsExtrusionContours: boolean
   ): ProcessedGeometry {
-    // libtess expects CCW winding; TTF outer contours are CW
+    // TTF outer contours are CW; returned contours are CCW
     const needsWindingReversal = !isCFF && !removeOverlaps;
-    let originalContours: number[][] | undefined;
-    let tessContours: number[][];
-
-    if (needsWindingReversal) {
-      tessContours = this.pathsToContours(paths, true);
-      if (removeOverlaps || needsExtrusionContours) {
-        originalContours = this.pathsToContours(paths);
-      }
-    } else {
-      originalContours = this.pathsToContours(paths);
-      tessContours = originalContours;
-    }
-
-    let extrusionContours: number[][] = needsExtrusionContours
-      ? needsWindingReversal
-        ? tessContours
-        : (originalContours ?? this.pathsToContours(paths))
-      : [];
-
-    if (removeOverlaps) {
-      logger.log('Two-pass: boundary extraction then triangulation');
-
-      perfLogger.start('Tessellator.boundaryPass', {
-        contourCount: tessContours.length
-      });
-      const boundaryResult = this.performTessellation(
-        originalContours!,
-        'boundary'
-      );
-      perfLogger.end('Tessellator.boundaryPass');
-
-      if (!boundaryResult) {
-        logger.warn('libtess returned empty result from boundary pass');
-        return { triangles: { vertices: [], indices: [] }, contours: [] };
-      }
-
-      // Boundary pass normalizes winding (outer CCW, holes CW)
-      tessContours = this.boundaryToContours(boundaryResult);
-      if (needsExtrusionContours) {
-        extrusionContours = tessContours;
-      }
-      logger.log(
-        `Boundary pass created ${tessContours.length} contours. Starting triangulation pass.`
-      );
-    } else {
-      logger.log(`Single-pass triangulation for ${isCFF ? 'CFF' : 'TTF'}`);
-    }
-
-    perfLogger.start('Tessellator.triangulationPass', {
-      contourCount: tessContours.length
-    });
-    const triangleResult = this.performTessellation(tessContours, 'triangles');
-    perfLogger.end('Tessellator.triangulationPass');
-    if (!triangleResult) {
-      const warning = removeOverlaps
-        ? 'libtess returned empty result from triangulation pass'
-        : 'libtess returned empty result from single-pass triangulation';
-      logger.warn(warning);
-      return {
-        triangles: { vertices: [], indices: [] },
-        contours: extrusionContours
-      };
-    }
-
-    return {
-      triangles: {
-        vertices: triangleResult.vertices,
-        indices: triangleResult.indices || []
-      },
-      contours: extrusionContours,
-      contoursAreBoundary: removeOverlaps
-    };
+    return this.run(
+      this.pathsToContours(paths, needsWindingReversal),
+      removeOverlaps,
+      isCFF,
+      needsExtrusionContours
+    );
   }
 
   private tessellateContours(
@@ -138,74 +72,56 @@ export class Tessellator {
     needsExtrusionContours: boolean
   ): ProcessedGeometry {
     const needsWindingReversal = !isCFF && !removeOverlaps;
-    let originalContours: number[][] | undefined;
-    let tessContours: number[][];
+    return this.run(
+      needsWindingReversal ? this.reverseContours(contours) : contours,
+      removeOverlaps,
+      isCFF,
+      needsExtrusionContours
+    );
+  }
 
-    if (needsWindingReversal) {
-      tessContours = this.reverseContours(contours);
-      if (removeOverlaps || needsExtrusionContours) {
-        originalContours = contours;
-      }
-    } else {
-      originalContours = contours;
-      tessContours = contours;
-    }
-
-    let extrusionContours: number[][] = needsExtrusionContours
-      ? needsWindingReversal
-        ? tessContours
-        : (originalContours ?? contours)
-      : [];
-
-    if (removeOverlaps) {
-      logger.log('Two-pass: boundary extraction then triangulation');
-
-      perfLogger.start('Tessellator.boundaryPass', {
-        contourCount: tessContours.length
-      });
-      const boundaryResult = this.performTessellation(
-        originalContours!,
-        'boundary'
-      );
-      perfLogger.end('Tessellator.boundaryPass');
-
-      if (!boundaryResult) {
-        logger.warn('libtess returned empty result from boundary pass');
-        return { triangles: { vertices: [], indices: [] }, contours: [] };
-      }
-
-      tessContours = this.boundaryToContours(boundaryResult);
-      if (needsExtrusionContours) {
-        extrusionContours = tessContours;
-      }
-      logger.log(
-        `Boundary pass created ${tessContours.length} contours. Starting triangulation pass.`
-      );
-    } else {
-      logger.log(`Single-pass triangulation for ${isCFF ? 'CFF' : 'TTF'}`);
-    }
+  private run(
+    contours: number[][],
+    removeOverlaps: boolean,
+    isCFF: boolean,
+    needsExtrusionContours: boolean
+  ): ProcessedGeometry {
+    logger.log(
+      removeOverlaps
+        ? 'Triangulation with overlap removal'
+        : `Triangulation for ${isCFF ? 'CFF' : 'TTF'}`
+    );
 
     perfLogger.start('Tessellator.triangulationPass', {
-      contourCount: tessContours.length
+      contourCount: contours.length
     });
-    const triangleResult = this.performTessellation(tessContours, 'triangles');
+    const mesh = this.triangulateContours(contours);
     perfLogger.end('Tessellator.triangulationPass');
-    if (!triangleResult) {
-      const warning = removeOverlaps
-        ? 'libtess returned empty result from triangulation pass'
-        : 'libtess returned empty result from single-pass triangulation';
-      logger.warn(warning);
+
+    if (!mesh) {
+      logger.warn('triangulator returned empty result');
       return {
         triangles: { vertices: [], indices: [] },
-        contours: extrusionContours
+        contours: removeOverlaps || !needsExtrusionContours ? [] : contours
       };
     }
 
+    let extrusionContours: number[][] = [];
+    if (needsExtrusionContours) {
+      if (removeOverlaps) {
+        perfLogger.start('Tessellator.boundaryPass', {
+          contourCount: contours.length
+        });
+        // Mesh boundary has outer contours CCW and holes CW
+        extrusionContours = this.meshBoundary(mesh.vertices, mesh.indices);
+        perfLogger.end('Tessellator.boundaryPass');
+      } else {
+        extrusionContours = contours;
+      }
+    }
+
     return {
-      triangles: {
-        vertices: triangleResult.vertices,
-        indices: triangleResult.indices || []
-      },
+      triangles: mesh,
       contours: extrusionContours,
       contoursAreBoundary: removeOverlaps
     };
@@ -291,116 +207,161 @@ export class Tessellator {
     return reversed;
   }
 
-  private performTessellation(
-    contours: number[][],
-    mode: 'triangles' | 'boundary'
-  ): {
-    vertices: number[];
-    indices?: number[];
-    contourIndices?: number[][];
-  } | null {
-    const tess = new GluTesselator();
-
-    tess.gluTessProperty(GLU_TESS.WINDING_RULE, WINDING.NONZERO);
-
-    const vertices: number[] = [];
-    const indices: number[] = [];
-    const contourIndices: number[][] = [];
-    let currentContour: number[] = [];
-
-    if (mode === 'boundary') {
-      tess.gluTessProperty(GLU_TESS.BOUNDARY_ONLY, 1);
-    }
-
-    if (mode === 'triangles') {
-      tess.gluTessCallback(GLU_TESS.VERTEX_DATA, (data: any) => {
-        indices.push(data);
-      });
-    } else {
-      tess.gluTessCallback(GLU_TESS.BEGIN, () => {
-        currentContour = [];
-      });
-
-      tess.gluTessCallback(GLU_TESS.VERTEX_DATA, (data: any) => {
-        currentContour.push(data);
-      });
-
-      tess.gluTessCallback(GLU_TESS.END, () => {
-        if (currentContour.length > 0) {
-          contourIndices.push(currentContour);
-        }
-      });
-    }
-
-    tess.gluTessCallback(GLU_TESS.COMBINE, (coords: number[]) => {
-      const idx = vertices.length / 2;
-      vertices.push(coords[0], coords[1]);
-      return idx;
-    });
-
-    tess.gluTessCallback(GLU_TESS.ERROR, (errno: number) => {
-      logger.warn(`libtess error: ${errno}`);
-    });
-
-    tess.gluTessNormal(0, 0, 1);
-
-    tess.gluTessBeginPolygon();
+  // Nonzero fill, CCW triangles, coincident vertices merged
+  private triangulateContours(
+    contours: number[][]
+  ): { vertices: number[]; indices: number[] } | null {
+    const data: number[] = [];
+    const starts: number[] = [];
 
     for (const contour of contours) {
-      tess.gluTessBeginContour();
-
-      for (let i = 0; i < contour.length; i += 2) {
-        const idx = vertices.length / 2;
-        vertices.push(contour[i], contour[i + 1]);
-        tess.gluTessVertex([contour[i], contour[i + 1]], idx);
+      let len = contour.length;
+      if (
+        len >= 4 &&
+        contour[0] === contour[len - 2] &&
+        contour[1] === contour[len - 1]
+      ) {
+        len -= 2;
       }
-
-      tess.gluTessEndContour();
+      if (len < 6) continue;
+      if (data.length > 0) starts.push(data.length / 2);
+      for (let i = 0; i < len; i++) data.push(contour[i]);
     }
 
-    tess.gluTessEndPolygon();
+    if (data.length < 6) return null;
 
-    if (vertices.length === 0) {
-      return null;
+    const result = triangulate(
+      data,
+      starts.length > 0 ? starts : null,
+      2,
+      'nonzero'
+    );
+    if (!result || result.triangles.length === 0) return null;
+
+    const source = result.vertices;
+    const triangles = result.triangles;
+    const triLen = triangles.length;
+
+    // Touching contours keep separate indices for the same point, and
+    // overlap removal leaves interior points unused
+    const remap = new Int32Array(source.length / 2).fill(-1);
+    const columns = new Map<number, Map<number, number>>();
+    const vertices: number[] = [];
+    const indices: number[] = new Array(triLen);
+
+    for (let i = 0; i < triLen; i++) {
+      const v = triangles[i];
+      let id = remap[v];
+      if (id < 0) {
+        const x = source[v * 2];
+        const y = source[v * 2 + 1];
+        let column = columns.get(x);
+        if (!column) {
+          column = new Map();
+          columns.set(x, column);
+        }
+        const existing = column.get(y);
+        if (existing === undefined) {
+          id = vertices.length / 2;
+          vertices.push(x, y);
+          column.set(y, id);
+        } else {
+          id = existing;
+        }
+        remap[v] = id;
+      }
+      indices[i] = id;
     }
 
-    if (mode === 'triangles') {
-      return { vertices, indices };
-    } else {
-      return { vertices, contourIndices };
+    // Triangles follow the input winding for a single contour
+    let clockwise = 0;
+    let counterClockwise = 0;
+    for (let i = 0; i < triLen; i += 3) {
+      const cross = this.triangleCross(vertices, indices, i);
+      if (cross < 0) clockwise++;
+      else if (cross > 0) counterClockwise++;
     }
+
+    if (clockwise > 0) {
+      for (let i = 0; i < triLen; i += 3) {
+        if (
+          counterClockwise === 0 ||
+          this.triangleCross(vertices, indices, i) < 0
+        ) {
+          const b = indices[i + 1];
+          indices[i + 1] = indices[i + 2];
+          indices[i + 2] = b;
+        }
+      }
+    }
+
+    return { vertices, indices };
   }
 
-  private boundaryToContours(boundaryResult: {
-    vertices: number[];
-    contourIndices?: number[][];
-  }): number[][] {
-    if (!boundaryResult.contourIndices) {
-      return [];
+  private triangleCross(
+    vertices: number[],
+    indices: number[],
+    offset: number
+  ): number {
+    const a = indices[offset] * 2;
+    const b = indices[offset + 1] * 2;
+    const c = indices[offset + 2] * 2;
+    return (
+      (vertices[b] - vertices[a]) * (vertices[c + 1] - vertices[a + 1]) -
+      (vertices[c] - vertices[a]) * (vertices[b + 1] - vertices[a + 1])
+    );
+  }
+
+  // Closed outlines from the edges that belong to one triangle
+  private meshBoundary(vertices: number[], indices: number[]): number[][] {
+    const vertexCount = vertices.length / 2;
+    const edges = new Map<number, number>();
+
+    for (let i = 0; i < indices.length; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        const a = indices[i + k];
+        const b = indices[i + ((k + 1) % 3)];
+        if (a === b) continue;
+
+        const reverse = b * vertexCount + a;
+        const reverseCount = edges.get(reverse);
+        if (reverseCount !== undefined) {
+          if (reverseCount === 1) edges.delete(reverse);
+          else edges.set(reverse, reverseCount - 1);
+        } else {
+          const key = a * vertexCount + b;
+          edges.set(key, (edges.get(key) ?? 0) + 1);
+        }
+      }
+    }
+
+    const outgoing = new Map<number, number[]>();
+    for (const [key, count] of edges) {
+      const b = key % vertexCount;
+      const a = (key - b) / vertexCount;
+      let list = outgoing.get(a);
+      if (!list) {
+        list = [];
+        outgoing.set(a, list);
+      }
+      for (let n = 0; n < count; n++) list.push(b);
     }
 
     const contours: number[][] = [];
+    for (const [start, list] of outgoing) {
+      while (list.length > 0) {
+        const contour: number[] = [];
+        let current = start;
+        do {
+          const next = outgoing.get(current)?.pop();
+          if (next === undefined) break;
+          contour.push(vertices[current * 2], vertices[current * 2 + 1]);
+          current = next;
+        } while (current !== start);
 
-    for (const indices of boundaryResult.contourIndices) {
-      const contour: number[] = [];
-
-      for (const idx of indices) {
-        const vertIdx = idx * 2;
-        contour.push(
-          boundaryResult.vertices[vertIdx],
-          boundaryResult.vertices[vertIdx + 1]
-        );
+        contour.push(contour[0], contour[1]);
+        contours.push(contour);
       }
-
-      if (contour.length > 2) {
-        if (
-          contour[0] !== contour[contour.length - 2] ||
-          contour[1] !== contour[contour.length - 1]
-        ) {
-          contour.push(contour[0], contour[1]);
-        }
-      }
-      contours.push(contour);
     }
 
     return contours;

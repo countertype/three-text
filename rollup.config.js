@@ -316,6 +316,8 @@ const mainLibraryConfig = {
     commonjs(),
     typescript({
       tsconfig: './tsconfig.json',
+      // plugin requires outDir to contain the output file
+      outDir: 'dist',
       sourceMap: false,
       declaration: true,
       declarationMap: false,
@@ -381,6 +383,8 @@ const umdConfig = {
     commonjs(),
     typescript({
       tsconfig: './tsconfig.json',
+      // plugin requires outDir to contain the output file
+      outDir: 'dist',
       sourceMap: false,
       declaration: true,
       declarationMap: false,
@@ -464,6 +468,7 @@ const threeConfig = {
     commonjs(),
     typescript({
       tsconfig: './tsconfig.json',
+      outDir: 'dist',
       sourceMap: false,
       declaration: false
     }),
@@ -503,6 +508,7 @@ const reactConfig = {
     commonjs(),
     typescript({
       tsconfig: './tsconfig.json',
+      outDir: 'dist',
       sourceMap: false,
       declaration: false
     }),
@@ -565,6 +571,7 @@ const vectorReactConfig = {
     commonjs(),
     typescript({
       tsconfig: './tsconfig.json',
+      outDir: 'dist',
       sourceMap: false,
       declaration: false
     }),
@@ -619,6 +626,7 @@ const webgpuConfig = {
     commonjs(),
     typescript({
       tsconfig: './tsconfig.json',
+      outDir: 'dist',
       sourceMap: false,
       declaration: false
     }),
@@ -665,6 +673,7 @@ const webglConfig = {
     commonjs(),
     typescript({
       tsconfig: './tsconfig.json',
+      outDir: 'dist',
       sourceMap: false,
       declaration: false
     }),
@@ -712,6 +721,7 @@ const p5Config = {
     commonjs(),
     typescript({
       tsconfig: './tsconfig.json',
+      outDir: 'dist',
       sourceMap: false,
       declaration: false
     }),
@@ -798,7 +808,7 @@ const vectorCoreConfig = {
     }),
     nodeResolve({ browser: true, preferBuiltins: false }),
     commonjs(),
-    typescript({ tsconfig: './tsconfig.json', sourceMap: false, declaration: false }),
+    typescript({ tsconfig: './tsconfig.json', outDir: 'dist', sourceMap: false, declaration: false }),
     rewriteImports()
   ]
 };
@@ -829,7 +839,7 @@ const webglVectorConfig = {
     }),
     nodeResolve({ browser: true, preferBuiltins: false }),
     commonjs(),
-    typescript({ tsconfig: './tsconfig.json', sourceMap: false, declaration: false }),
+    typescript({ tsconfig: './tsconfig.json', outDir: 'dist', sourceMap: false, declaration: false }),
     rewriteImports()
   ]
 };
@@ -859,7 +869,7 @@ const webgpuVectorConfig = {
     }),
     nodeResolve({ browser: true, preferBuiltins: false }),
     commonjs(),
-    typescript({ tsconfig: './tsconfig.json', sourceMap: false, declaration: false }),
+    typescript({ tsconfig: './tsconfig.json', outDir: 'dist', sourceMap: false, declaration: false }),
     rewriteImports()
   ]
 };

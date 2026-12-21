@@ -153,7 +153,7 @@ export class Extruder {
       normals[baseD + 2] = 1;
     }
 
-    // Front cap faces -Z, reverse winding from libtess CCW output
+    // Front cap faces -Z, reverse winding from tessellator CCW output
     const triLen = triangleIndices.length;
     for (let i = 0; i < triLen; i++) {
       indices[i] = triangleIndices[triLen - 1 - i];
