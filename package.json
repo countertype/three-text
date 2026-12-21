@@ -1,6 +1,6 @@
 {
   "name": "three-text",
-  "version": "0.6.5",
+  "version": "0.7.0",
   "description": "3D font rendering and text layout engine for the web",
   "main": "dist/three/index.cjs",
   "module": "dist/three/index.js",
@@ -108,11 +108,11 @@
   "scripts": {
     "build:patterns": "node scripts/convertPatterns.js",
     "build:patterns:en-us": "node scripts/convertPatterns.js --languages en-us",
-    "copy:harfbuzz": "mkdir -p examples/hb && cp node_modules/harfbuzzjs/hb.wasm examples/hb/",
+    "copy:harfbuzz": "mkdir -p examples/hb && cp node_modules/harfbuzzjs/dist/harfbuzz.wasm examples/hb/hb.wasm",
     "build": "tsc --emitDeclarationOnly && rollup -c && npm run copy:harfbuzz",
     "dev": "rollup -c -w",
     "serve": "npx http-server . -c-1 -p 8080 --cors",
-    "clean": "rimraf dist/index.* dist/react dist/three dist/hb dist/types",
+    "clean": "node scripts/cleanDist.mjs",
     "prepublishOnly": "npm run clean && npm run test:build && npm run build",
     "test": "vitest run",
     "test:build": "node scripts/verifyBuild.mjs",
@@ -157,30 +157,29 @@
     }
   },
   "dependencies": {
-    "harfbuzzjs": "^0.4.15",
-    "libtess-ts": "^0.0.1",
-    "woff-lib": "^0.0.3"
+    "harfbuzzjs": "1.6.4",
+    "triangulator": "^0.0.8",
+    "woff-lib": "^0.2.0"
   },
   "devDependencies": {
     "@react-three/fiber": ">=8.0.0",
-    "@rollup/plugin-commonjs": "^25.0.0",
-    "@rollup/plugin-node-resolve": "^15.0.0",
-    "@rollup/plugin-replace": "^6.0.2",
-    "@rollup/plugin-terser": "^1.0.0",
-    "@rollup/plugin-typescript": "^11.0.0",
+    "@rollup/plugin-commonjs": "^29.1.2",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@rollup/plugin-replace": "^6.1.0",
+    "@rollup/plugin-terser": "^1.1.0",
+    "@rollup/plugin-typescript": "^12.4.0",
     "@types/react": ">=17.0.0",
     "@types/three": ">=0.175.0",
-    "@webgpu/types": "^0.1.64",
-    "brotli-lib": "^0.0.3",
+    "@webgpu/types": "^0.1.74",
+    "brotli-lib": "^0.2.0",
     "http-server": "^14.1.1",
-    "jsdom": "^26.1.0",
-    "prettier": "^3.6.2",
-    "rimraf": "^4.1.2",
-    "rollup": "^3.18.0",
-    "rollup-plugin-dts": "^5.2.0",
-    "terser": "^5.43.1",
-    "tslib": "^2.8.1",
-    "typescript": "^5.9.2",
-    "vitest": "^4.1.8"
+    "jsdom": "^29.1.1",
+    "prettier": "^3.10.3",
+    "rollup": "^4.71.1",
+    "rollup-plugin-dts": "^6.5.1",
+    "terser": "^5.51.4",
+    "tslib": "^2.9.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -22,7 +22,7 @@ describe.runIf(process.env.THREE_TEXT_LOG === 'true')(
   'CJK line break perf (batched widths)',
   () => {
     it('runs layout and prints LineBreak timings', async () => {
-      const hbWasmPath = require.resolve('../node_modules/harfbuzzjs/hb.wasm');
+      const hbWasmPath = require.resolve('../node_modules/harfbuzzjs/dist/harfbuzz.wasm');
       const hbNodeBuffer = fs.readFileSync(hbWasmPath);
       const hbArrayBuffer = hbNodeBuffer.buffer.slice(
         hbNodeBuffer.byteOffset,

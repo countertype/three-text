@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 let fontBuffer: ArrayBuffer;
 
 beforeAll(async () => {
-  const hbWasmPath = require.resolve('../node_modules/harfbuzzjs/hb.wasm');
+  const hbWasmPath = require.resolve('../node_modules/harfbuzzjs/dist/harfbuzz.wasm');
   const hbNodeBuffer = fs.readFileSync(hbWasmPath);
   const hbArrayBuffer = hbNodeBuffer.buffer.slice(
     hbNodeBuffer.byteOffset,
@@ -64,6 +64,47 @@ describe('Text integration with real HarfBuzz and font', () => {
     const loadedFont = layoutResult.getLoadedFont();
     expect(loadedFont).toBeDefined();
     expect(loadedFont?.upem).toBeGreaterThan(0);
+  });
+
+  it('removes overlaps between neighbouring letters', async () => {
+    const filledArea = async (letterSpacing: number) => {
+      const options: TextOptions = {
+        text: 'MOMMOW',
+        font: fontBuffer,
+        size: 72,
+        depth: 0,
+        removeOverlaps: true,
+        letterSpacing,
+        layout: { width: 2000, align: 'left', direction: 'ltr' }
+      };
+      const layoutResult = await Text.create(options);
+      const result = new MeshGeometryBuilder(
+        layoutResult.loadedFont,
+        layoutResult.fontId
+      ).build(layoutResult, options);
+
+      const v = result.vertices;
+      const ix = result.indices;
+      let area = 0;
+      for (let i = 0; i < ix.length; i += 3) {
+        const a = ix[i] * 3;
+        const b = ix[i + 1] * 3;
+        const c = ix[i + 2] * 3;
+        area +=
+          Math.abs(
+            (v[b] - v[a]) * (v[c + 1] - v[a + 1]) -
+              (v[c] - v[a]) * (v[b + 1] - v[a + 1])
+          ) / 2;
+      }
+      return area;
+    };
+
+    const apart = await filledArea(0);
+    const overlapping = await filledArea(-0.3);
+
+    // Unmerged overlaps would be covered twice and keep the area equal
+    expect(overlapping).toBeLessThan(apart * 0.98);
+    expect(overlapping).toBeGreaterThan(apart * 0.5);
   });
 
   // WOFF2 decoding is tested in the woff2-decode package

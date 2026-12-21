@@ -3,6 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, 'dist');
@@ -68,6 +70,32 @@ function verifyOutputs() {
     );
   });
 
+  // Retired entry points must not reach the published package
+  ['slug', 'webgl-vector', 'webgpu-vector', 'core', 'hyphenation', 'utils'].forEach(
+    rel => check(!exists(path.join(DIST, rel)), `Stale dist folder: ${rel}`)
+  );
+
+  check(
+    /export \{[^}]*\bpackSlugData\b/.test(
+      fs.readFileSync(path.join(DIST, 'vector/core/index.js'), 'utf8')
+    ),
+    'dist/vector/core does not export packSlugData'
+  );
+
+  // harfbuzzjs is patched at build time (scripts/harfbuzzPlugin.mjs); the
+  // bundles must not start HarfBuzz by themselves or reach for Node built-ins
+  ['index.js', 'index.cjs', 'index.umd.js'].forEach(rel => {
+    const content = fs.readFileSync(path.join(DIST, rel), 'utf8');
+    check(
+      !content.includes('init(await createHarfBuzz())'),
+      `dist/${rel} still auto-starts HarfBuzz`
+    );
+    check(
+      !/(require|import)\(["'](node:)?(module|fs|path|url)["']\)/.test(content),
+      `dist/${rel} references Node built-ins`
+    );
+  });
+
   // Print sizes
   const filesToReport = ['index.min.js', 'index.umd.min.js', 'index.min.cjs'];
   console.log('Artifacts:');
@@ -75,6 +103,36 @@ function verifyOutputs() {
     const file = path.join(DIST, rel);
     console.log(`  ${rel.padEnd(18)} ${printBytes(sizeOf(file))}`);
   });
+}
+
+// Shape a line of text with the built bundles, since the test suite runs
+// against src and never loads dist
+async function verifyShaping() {
+  const toArrayBuffer = file => {
+    const b = fs.readFileSync(path.join(ROOT, file));
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+  };
+  const wasm = 'node_modules/harfbuzzjs/dist/harfbuzz.wasm';
+  const font = 'examples/fonts/NimbusSanL-Reg.woff';
+
+  const bundles = {
+    'index.js': await import(pathToFileURL(path.join(DIST, 'index.js')).href),
+    'index.cjs': createRequire(import.meta.url)(path.join(DIST, 'index.cjs'))
+  };
+
+  for (const [rel, bundle] of Object.entries(bundles)) {
+    bundle.Text.setHarfBuzzBuffer(toArrayBuffer(wasm));
+    const layout = await bundle.Text.create({
+      text: 'Shaping check fi',
+      font: toArrayBuffer(font),
+      size: 72,
+      layout: { width: 2000, align: 'left', direction: 'ltr' }
+    });
+    const glyphCount = layout.clustersByLine
+      .flat()
+      .reduce((n, cluster) => n + cluster.glyphs.length, 0);
+    check(glyphCount > 0, `dist/${rel} shaped no glyphs`);
+  }
 }
 
 async function main() {
@@ -89,6 +147,7 @@ async function main() {
   const durationMs = Date.now() - start;
 
   verifyOutputs();
+  await verifyShaping();
 
   console.log(`\nBuild succeeded in ${(durationMs / 1000).toFixed(2)}s (${script})`);
 }

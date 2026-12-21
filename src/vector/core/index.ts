@@ -318,4 +318,10 @@ export type {
   LoadedFont
 };
 export type { HyphenationTrieNode };
-export type { SlugGPUData } from '../slug/types';
+export { packSlugData };
+export type {
+  QuadCurve,
+  SlugShape,
+  SlugGPUData,
+  SlugPackOptions
+} from '../slug/types';

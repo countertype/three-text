@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.7.0] - 2026-12-20
+
+### Breaking
+
+- Updated `harfbuzzjs` from 0.4.15 to 1.6.4. The WASM file you serve must be replaced: copy `node_modules/harfbuzzjs/dist/harfbuzz.wasm` over your existing copy (for example `cp node_modules/harfbuzzjs/dist/harfbuzz.wasm public/hb/hb.wasm`). The old `hb.wasm` no longer works, and initialization now fails with a message saying so. `Text.setHarfBuzzPath` and `Text.setHarfBuzzBuffer` are unchanged
+
+### Added
+
+- `packSlugData` and its shape types are exported from `three-text/vector/core` for packing your own quadratic shapes
+
+### Changed
+
+- Mesh triangulation and overlap removal use `triangulator` in place of `libtess-ts`. Filled area and triangle winding are unchanged; vertex counts are slightly lower and zero-area triangles are no longer emitted
+- Updated build and test tooling (Rollup 4, TypeScript 6, Vitest 5)
+
+### Fixed
+
+- Published packages no longer include leftover build output from retired entry points (`dist/slug`, `dist/webgl-vector`, `dist/webgpu-vector`, `dist/core`, `dist/hyphenation`, `dist/utils`). These were not reachable through the package exports; the copy of the Slug packer in `dist/slug` was outdated and could draw cut lines through glyphs if imported by path
+- `packSlugData` throws when given more than 16384 shapes, where 16-bit indices previously wrapped
+
 ## [0.6.5] - 2026-07-03
 
 ### Changed

@@ -9,8 +9,8 @@ const __dirname = path.dirname(__filename);
 
 function copyHarfbuzzFiles() {
   try {
-    const harfbuzzPackageJsonPath = require.resolve('harfbuzzjs/package.json');
-    const harfbuzzSrc = path.dirname(harfbuzzPackageJsonPath);
+    // Must be the same harfbuzzjs version three-text was built with
+    const srcFile = require.resolve('harfbuzzjs/dist/harfbuzz.wasm');
 
     const harfbuzzDest = path.resolve(__dirname, '..', 'public', 'hb');
 
@@ -18,18 +18,9 @@ function copyHarfbuzzFiles() {
       fs.mkdirSync(harfbuzzDest, { recursive: true });
     }
 
-    // Only copy WASM file - JS files are now bundled with three-text
-    const filesToCopy = ['hb.wasm'];
-    filesToCopy.forEach((file) => {
-      const srcFile = path.join(harfbuzzSrc, file);
-      const destFile = path.join(harfbuzzDest, file);
-      if (fs.existsSync(srcFile)) {
-        fs.copyFileSync(srcFile, destFile);
-        console.log(`Copied ${file} to ${harfbuzzDest}`);
-      } else {
-        console.warn(`Warning: ${file} not found in harfbuzzjs package.`);
-      }
-    });
+    // Only copy WASM file - JS files are bundled with three-text
+    fs.copyFileSync(srcFile, path.join(harfbuzzDest, 'hb.wasm'));
+    console.log(`Copied harfbuzz.wasm to ${harfbuzzDest}/hb.wasm`);
 
     console.log(
       'HarfBuzz WASM file copied successfully. (JS files are bundled with three-text)'

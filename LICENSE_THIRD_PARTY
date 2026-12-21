@@ -12,7 +12,7 @@ copyright notices and license terms for these projects are detailed below.
 This software includes harfbuzzjs (https://github.com/harfbuzz/harfbuzzjs),
 a JavaScript/WebAssembly port of the HarfBuzz text shaping engine by Behdad Esfahbod.
 
-Copyright (c) 2019 Ebrahim Byagowi
+Copyright (c) 2019-2026 The harfbuzzjs project authors
 
 HarfBuzzJS is distributed under the MIT License, with some components
 (zephyr-string.c, emmalloc.cpp) under the Apache License 2.0.
@@ -20,25 +20,15 @@ HarfBuzzJS is distributed under the MIT License, with some components
 
 ---
 
-2. libtess-ts
+2. triangulator
 
-This software includes libtess-ts (https://github.com/countertype/libtess-ts),
-an optimized TypeScript port of libtess.js by Brendan Kenny, itself a port of
-the polygon tessellation library from the OpenGL Utility Library (GLU),
-originally written by Eric Veach while at Silicon Graphics, Inc.
+This software includes triangulator (https://github.com/countertype/triangulator),
+a sweep-line polygon triangulator.
 
-Original GLU tesselator:
-Copyright (C) 1991-2000 Silicon Graphics, Inc.
+Copyright (c) 2026 Countertype LLC
 
-libtess.js:
-Copyright (C) 2000 Silicon Graphics, Inc.
-Copyright (C) 2015 Google Inc.
-
-libtess-ts:
-Copyright (C) 2026 Jeremy Tribby, Countertype LLC
-
-The software is licensed under the SGI Free Software License B, Version 2.0
-(See Appendix C for full license text)
+triangulator is distributed under the MIT License.
+(See Appendix A for MIT License text)
 
 ---
 
@@ -324,34 +314,3 @@ For the most recent Apache License 2.0 text, see: https://www.apache.org/license
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS
-
----
-
-Appendix C: SGI Free Software License B, Version 2.0
-
-SGI FREE SOFTWARE LICENSE B (Version 2.0, Sept. 18, 2008)
-
-Copyright (C) 1991-2000 Silicon Graphics, Inc. All Rights Reserved.
-
-Permission is hereby granted, free of charge, to any person obtaining a
-copy of this software and associated documentation files (the "Software"),
-to deal in the Software without restriction, including without limitation
-the rights to use, copy, modify, merge, publish, distribute, sublicense,
-and/or sell copies of the Software, and to permit persons to whom the
-Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice including the dates of first publication and
-either this permission notice or a reference to http://oss.sgi.com/projects/FreeB/
-shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-SILICON GRAPHICS, INC. BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
-OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-Except as contained in this notice, the name of Silicon Graphics, Inc.
-shall not be used in advertising or otherwise to promote the sale, use or
-other dealings in this Software without prior written authorization from
-Silicon Graphics, Inc.
